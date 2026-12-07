@@ -70,6 +70,8 @@ def _keywords_in_text(text_norm: str) -> list[str]:
 
 
 def score_candidate(candidate, track: SpotifyTrack) -> ScoredCandidate:
+    if candidate is None:
+        raise ValueError("candidate must not be None")
     cand_title = normalize_text(candidate.title)
     cand_artist = normalize_text(candidate.artist) + " " + normalize_text(getattr(candidate, "artists_all", "") or "")
     cand_album = normalize_text(candidate.album or "")

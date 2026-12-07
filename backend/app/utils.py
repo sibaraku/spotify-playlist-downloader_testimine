@@ -1,5 +1,6 @@
 import re
 import unicodedata
+import math
 
 
 def normalize_text(value: str | None) -> str:
@@ -42,17 +43,24 @@ def parse_duration_seconds(raw) -> float | None:
     if raw is None:
         return None
     if isinstance(raw, (int, float)):
-        return float(raw)
+        value = float(raw)
+        return value if math.isfinite(value) and value >= 0 else None
     raw = str(raw).strip()
     if not raw:
+        return None
+    if raw.lower() in {"nan", "+nan", "-nan", "inf", "+inf", "-inf", "infinity", "+infinity", "-infinity"}:
         return None
     parts = raw.split(":")
     try:
         if len(parts) == 1:
-            return float(parts[0])
+            value = float(parts[0])
+            return value if math.isfinite(value) and value >= 0 else None
         seconds = 0.0
         for p in parts:
-            seconds = seconds * 60 + float(p)
-        return seconds
+            value = float(p)
+            if not math.isfinite(value) or value < 0:
+                return None
+            seconds = seconds * 60 + value
+        return seconds if math.isfinite(seconds) else None
     except ValueError:
         return None

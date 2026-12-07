@@ -5,11 +5,11 @@ from pydantic import BaseModel, Field
 
 class SpotifyTrack(BaseModel):
     spotify_id: str = ""
-    position: int
+    position: int = Field(ge=1)
     title: str
     artists: str
     album: str = ""
-    duration_ms: int = 0
+    duration_ms: int = Field(default=0, ge=0)
     artwork_url: str | None = None
     release_date: str | None = None
     track_number: int | None = None
